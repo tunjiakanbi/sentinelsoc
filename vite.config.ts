@@ -3,5 +3,7 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative paths, so the build works from a sub-folder (tunjiakanbi.com/sentinelsoc/)
+  base: './',
   plugins: [react()],
 })

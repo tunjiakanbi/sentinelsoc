@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect } from 'react';
 import type { SecurityAlert } from '../../types/alert';
 import { Badge } from '../triage/Badge';
 import { AssignButton } from '../ui/AssignButton';
@@ -25,12 +25,22 @@ export const InvestigationDrawer: React.FC<InvestigationDrawerProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [alert, onClose]);
 
+  // On phones the drawer opens below the header and tab bar (as in the Figma frames), so it needs
+  // to know where the tab bar ends on screen. responsive.css reads --soc-drawer-top.
+  useLayoutEffect(() => {
+    if (!alert) return;
+    const rail = document.querySelector('.soc-rail');
+    const top = Math.max(0, rail ? rail.getBoundingClientRect().bottom : 0);
+    document.documentElement.style.setProperty('--soc-drawer-top', `${Math.round(top)}px`);
+  }, [alert]);
+
   if (!alert) return null;
 
   return (
     <>
       {/* 55% Scrim Overlay */}
       <div
+        className="soc-scrim"
         onClick={onClose}
         aria-hidden="true"
         style={{
@@ -43,6 +53,7 @@ export const InvestigationDrawer: React.FC<InvestigationDrawerProps> = ({
 
       {/* 560px Slide-Over Drawer */}
       <aside
+        className="soc-drawer"
         role="dialog"
         aria-modal="true"
         aria-labelledby="drawer-alert-title"
@@ -51,11 +62,9 @@ export const InvestigationDrawer: React.FC<InvestigationDrawerProps> = ({
           top: 0,
           right: 0,
           bottom: 0,
-          width: 'min(560px, 100vw)',
           backgroundColor: 'var(--color-bg-surface)',
           borderLeft: '1px solid var(--color-border-subtle)',
           boxShadow: '-12px 0 32px rgba(0, 0, 0, 0.45)',
-          padding: '24px',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
@@ -72,6 +81,7 @@ export const InvestigationDrawer: React.FC<InvestigationDrawerProps> = ({
           </div>
           <button
             type="button"
+            className="soc-close"
             onClick={onClose}
             style={{
               background: 'transparent',
@@ -84,13 +94,14 @@ export const InvestigationDrawer: React.FC<InvestigationDrawerProps> = ({
               cursor: 'pointer',
             }}
           >
-            CLOSE [ESC]
+            <span className="soc-close--keys">CLOSE [ESC]</span>
+            <span className="soc-close--touch">Close</span>
           </button>
         </div>
 
         {/* Title & Summary */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <h2 id="drawer-alert-title" style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>
+          <h2 id="drawer-alert-title" className="soc-drawer__title" style={{ margin: 0, fontWeight: 600 }}>
             {alert.title}
           </h2>
           <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, color: 'var(--color-text-secondary)' }}>
@@ -100,6 +111,7 @@ export const InvestigationDrawer: React.FC<InvestigationDrawerProps> = ({
 
         {/* Entity Telemetry Card */}
         <div
+          className="soc-entities"
           style={{
             backgroundColor: 'var(--color-bg-elevated)',
             border: '1px solid var(--color-border-subtle)',
@@ -111,15 +123,15 @@ export const InvestigationDrawer: React.FC<InvestigationDrawerProps> = ({
             fontSize: '12px',
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div className="soc-entity" style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span style={{ color: 'var(--color-text-secondary)' }}>Principal User</span>
             <span style={{ fontWeight: 500 }}>{alert.entities.principalUser}</span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div className="soc-entity" style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span style={{ color: 'var(--color-text-secondary)' }}>Source IP / ASN</span>
             <span style={{ fontWeight: 500 }}>{alert.entities.sourceIpAsn}</span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div className="soc-entity" style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span style={{ color: 'var(--color-text-secondary)' }}>Target Host</span>
             <span style={{ fontWeight: 500 }}>{alert.entities.targetHost}</span>
           </div>
@@ -154,13 +166,13 @@ export const InvestigationDrawer: React.FC<InvestigationDrawerProps> = ({
         </div>
 
         {/* Flexible Spacer + Containment Action Bar */}
-        <div style={{ marginTop: 'auto', display: 'flex', gap: '12px' }}>
+        <div className="soc-actions" style={{ marginTop: 'auto', display: 'flex', gap: '12px' }}>
           <button
             type="button"
             onClick={() => onContain(alert.id)}
             disabled={alert.isContained}
+            className="soc-actions__primary"
             style={{
-              flex: 1,
               height: '40px',
               borderRadius: 'var(--radius-md)',
               border: 'none',

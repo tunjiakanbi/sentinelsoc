@@ -6,6 +6,7 @@ import { AlertQueue } from './components/triage/AlertQueue';
 import { InvestigationDrawer } from './components/drawer/InvestigationDrawer';
 import { Toast } from './components/ui/Toast';
 import './styles/tokens.css';
+import './styles/responsive.css';
 
 export function App() {
   const [alerts, setAlerts] = useState<SecurityAlert[]>(INITIAL_ALERTS);
@@ -51,6 +52,7 @@ export function App() {
 
   return (
     <div
+      className="soc-app"
       style={{
         minHeight: '100vh',
         backgroundColor: 'var(--color-bg-canvas)',
@@ -62,18 +64,16 @@ export function App() {
     >
       {/* Top Navigation Header */}
       <header
+        className="soc-header"
         style={{
-          height: '56px',
-          padding: '0 24px',
           backgroundColor: 'var(--color-bg-surface)',
           borderBottom: '1px solid var(--color-border-subtle)',
           display: 'flex',
-          alignItems: 'center',
           justifyContent: 'space-between',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{ fontSize: '15px', fontWeight: 700, letterSpacing: '-0.01em' }}>
+        <div className="soc-header__id" style={{ display: 'flex', gap: '12px' }}>
+          <span className="soc-header__brand" style={{ fontWeight: 700, letterSpacing: '-0.01em' }}>
             Sentinel<span style={{ color: 'var(--color-accent-primary)' }}>SOC</span>
           </span>
           <span
@@ -104,6 +104,7 @@ export function App() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
+            flexShrink: 0,
           }}
           title="Tunji Akanbi · SOC Analyst"
         >
@@ -112,83 +113,51 @@ export function App() {
       </header>
 
       {/* Main Workspace Body */}
-      <div style={{ flex: 1, display: 'flex' }}>
+      <div className="soc-body" style={{ flex: 1, display: 'flex' }}>
         {/* Left Icon Rail */}
         <nav
+          className="soc-rail"
           aria-label="Primary Workspace Navigation"
           style={{
-            width: '56px',
             backgroundColor: 'var(--color-bg-surface)',
-            borderRight: '1px solid var(--color-border-subtle)',
-            padding: '16px 0',
             display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '14px',
           }}
         >
           <button
             type="button"
+            className="soc-rail__item is-active"
             aria-label="Active Triage Queue"
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid rgba(6, 182, 212, 0.35)',
-              backgroundColor: 'rgba(6, 182, 212, 0.12)',
-              color: 'var(--color-accent-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-            }}
+            aria-current="page"
           >
-            <Shield size={18} />
+            <span className="soc-rail__icon">
+              <Shield size={18} />
+            </span>
+            <span className="soc-rail__label" aria-hidden="true">Queue</span>
+          </button>
+          <button type="button" className="soc-rail__item" aria-label="Threat Intelligence">
+            <span className="soc-rail__icon">
+              <Activity size={18} />
+            </span>
+            <span className="soc-rail__label" aria-hidden="true">Threat intel</span>
           </button>
           <button
             type="button"
-            aria-label="Threat Intelligence"
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: 'var(--radius-md)',
-              border: 'none',
-              backgroundColor: 'transparent',
-              color: 'var(--color-text-muted)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-            }}
-          >
-            <Activity size={18} />
-          </button>
-          <button
-            type="button"
+            className="soc-rail__item soc-rail__item--end"
             aria-label="Console Settings"
-            style={{
-              marginTop: 'auto',
-              width: '36px',
-              height: '36px',
-              borderRadius: 'var(--radius-md)',
-              border: 'none',
-              backgroundColor: 'transparent',
-              color: 'var(--color-text-muted)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-            }}
           >
-            <Settings size={18} />
+            <span className="soc-rail__icon">
+              <Settings size={18} />
+            </span>
+            <span className="soc-rail__label" aria-hidden="true">Settings</span>
           </button>
         </nav>
 
         {/* Triage Canvas */}
         <main
+          className="soc-main"
           style={{
             flex: 1,
-            padding: '24px',
+            minWidth: 0,
             maxWidth: '1440px',
             display: 'flex',
             flexDirection: 'column',
@@ -196,13 +165,7 @@ export function App() {
           }}
         >
           {/* Top KPI Row */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-              gap: '16px',
-            }}
-          >
+          <div className="soc-kpis" style={{ display: 'grid' }}>
             {/* KPI 1 */}
             <div
               style={{
@@ -215,7 +178,7 @@ export function App() {
                 gap: '10px',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px' }}>
+              <div className="soc-kpi__head" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px' }}>
                 <span style={{ color: 'var(--color-text-secondary)', fontWeight: 600 }}>
                   CRITICAL UNASSIGNED
                 </span>
@@ -243,7 +206,7 @@ export function App() {
                 gap: '10px',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px' }}>
+              <div className="soc-kpi__head" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px' }}>
                 <span style={{ color: 'var(--color-text-secondary)', fontWeight: 600 }}>
                   MEAN TIME TO TRIAGE (MTTT)
                 </span>
@@ -269,7 +232,7 @@ export function App() {
                 gap: '10px',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px' }}>
+              <div className="soc-kpi__head" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px' }}>
                 <span style={{ color: 'var(--color-text-secondary)', fontWeight: 600 }}>
                   CONTAINED (LAST 24H)
                 </span>

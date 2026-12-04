@@ -1,0 +1,291 @@
+/*
+ * Responsive layout for SentinelSOC, from the Figma frames:
+ *   Desktop  1440 (1100px and wider)  left icon rail, table-style queue, 560px slide-over drawer
+ *   Tablet    834 (600px to 1099px)   top tab bar, three KPI cards across, alerts as stacked cards,
+ *                                     wide side drawer with stacked actions
+ *   Phone     390 (below 600px)       top tab bar, KPI cards stacked, alerts as stacked cards,
+ *                                     full-screen drawer, entity details stacked, full-width toast
+ * The desktop values below are the ones that used to be inline styles, so desktop is unchanged.
+ * (Tablet starts at 1099px, not 1023px, because the desktop table needs about 1,065px.)
+ */
+
+/* ---------------------------------------------------------------- desktop (default) */
+
+.soc-header {
+  height: 56px;
+  padding: 0 24px;
+  align-items: center;
+}
+.soc-header__id {
+  align-items: center;
+}
+.soc-header__brand {
+  font-size: 15px;
+}
+
+.soc-rail {
+  width: 56px;
+  padding: 16px 0;
+  border-right: 1px solid var(--color-border-subtle);
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.soc-rail__item {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.soc-rail__item.is-active {
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  background-color: rgba(6, 182, 212, 0.12);
+  color: var(--color-accent-primary);
+}
+.soc-rail__item--end {
+  margin-top: auto;
+}
+.soc-rail__icon {
+  display: flex;
+}
+.soc-rail__label {
+  display: none; /* icons only on desktop; each button has an aria-label */
+}
+
+.soc-main {
+  padding: 24px;
+}
+
+.soc-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.soc-row {
+  grid-template-columns: 84px 88px minmax(260px, 1fr) 210px 155px 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+}
+.soc-row__title {
+  font-size: 13px;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.soc-row.is-selected .soc-row__title {
+  color: var(--color-accent-primary);
+}
+
+.soc-drawer {
+  width: min(560px, 100vw);
+  padding: 24px;
+  overflow-y: auto;
+}
+.soc-drawer__title {
+  font-size: 18px;
+}
+.soc-close--touch {
+  display: none;
+}
+.soc-actions__primary {
+  flex: 1;
+}
+
+.soc-toast {
+  right: 24px;
+  bottom: 24px;
+}
+
+/* ---------------------------------------------------------------- tablet and phone */
+
+@media (max-width: 1099px) {
+  .soc-header {
+    height: auto;
+    padding: 16px 24px 14px;
+    align-items: flex-start;
+  }
+  .soc-header__id {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .soc-header__brand {
+    font-size: 18px;
+  }
+
+  /* the rail becomes a row of tabs under the header */
+  .soc-body {
+    flex-direction: column;
+  }
+  .soc-rail {
+    width: auto;
+    padding: 8px 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border-subtle);
+    flex-direction: row;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .soc-rail__item {
+    flex: 1;
+    width: auto;
+    height: 44px;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    border: 1px solid transparent;
+  }
+  .soc-rail__item.is-active {
+    border-color: var(--color-accent-primary);
+    background-color: rgba(6, 182, 212, 0.06);
+  }
+  .soc-rail__item.is-active .soc-rail__icon {
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    background-color: rgba(6, 182, 212, 0.16);
+  }
+  .soc-rail__item--end {
+    margin-top: 0;
+  }
+  .soc-rail__label {
+    display: inline;
+  }
+
+  .soc-main {
+    padding: 16px;
+  }
+
+  .soc-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .soc-kpi__head {
+    gap: 8px;
+  }
+
+  .soc-queue__hint {
+    display: none;
+  }
+
+  /* each alert becomes a stacked card: severity, ID and time / title / tactic and host */
+  .soc-row {
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-areas:
+      'badge id . time'
+      'title title title title'
+      'tag tag tag asset';
+    gap: 8px 10px;
+    padding: 14px 16px;
+  }
+  .soc-row__badge {
+    grid-area: badge;
+  }
+  .soc-row__id {
+    grid-area: id;
+  }
+  .soc-row__time {
+    grid-area: time;
+  }
+  .soc-row__title {
+    grid-area: title;
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: normal;
+    color: var(--color-accent-primary);
+  }
+  .soc-row__tag {
+    grid-area: tag;
+  }
+  .soc-row__asset {
+    grid-area: asset;
+    justify-self: end;
+  }
+
+  .soc-drawer {
+    width: min(560px, 62vw);
+  }
+  .soc-actions {
+    flex-direction: column;
+  }
+  .soc-actions > button {
+    width: 100%;
+    height: 44px !important; /* the buttons' own inline height is 40px */
+  }
+  .soc-actions__primary {
+    flex: none;
+  }
+
+  .soc-toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------- phone */
+
+@media (max-width: 599px) {
+  .soc-header {
+    padding: 16px 16px 14px;
+  }
+
+  .soc-rail {
+    padding: 8px 12px;
+  }
+  .soc-rail__item {
+    gap: 8px;
+  }
+
+  .soc-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .soc-row {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'badge id time'
+      'title title title'
+      'tag tag tag'
+      'asset asset asset';
+  }
+  .soc-row__asset {
+    justify-self: start;
+  }
+
+  /* the drawer fills the screen below the header and tabs (InvestigationDrawer sets --soc-drawer-top when
+     it opens); there is no Escape key on a phone */
+  .soc-drawer,
+  .soc-scrim {
+    top: var(--soc-drawer-top, 0) !important;
+  }
+  .soc-drawer {
+    width: 100vw;
+    box-shadow: none !important;
+    padding: 20px 16px;
+    border-left: none !important;
+  }
+  .soc-close {
+    min-height: 44px;
+    min-width: 64px;
+  }
+  .soc-close--keys {
+    display: none;
+  }
+  .soc-close--touch {
+    display: inline;
+  }
+  .soc-entity {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

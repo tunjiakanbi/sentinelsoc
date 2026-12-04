@@ -25,6 +25,7 @@ export const AlertQueue: React.FC<AlertQueueProps> = ({
     >
       {/* Queue Header Bar */}
       <div
+        className="soc-queue__head"
         style={{
           padding: '14px 20px',
           borderBottom: '1px solid var(--color-border-subtle)',
@@ -38,6 +39,7 @@ export const AlertQueue: React.FC<AlertQueueProps> = ({
             Active Triage Queue ({alerts.length})
           </h2>
           <span
+            className="soc-queue__hint"
             style={{
               fontSize: '11px',
               color: 'var(--color-text-muted)',
@@ -50,7 +52,7 @@ export const AlertQueue: React.FC<AlertQueueProps> = ({
             Sorted by Severity
           </span>
         </div>
-        <span style={{ fontSize: '12px', color: 'var(--color-text-secondary)' }}>
+        <span className="soc-queue__hint" style={{ fontSize: '12px', color: 'var(--color-text-secondary)' }}>
           Click any row to inspect telemetry
         </span>
       </div>
@@ -64,13 +66,10 @@ export const AlertQueue: React.FC<AlertQueueProps> = ({
               key={alert.id}
               type="button"
               onClick={() => onSelectAlert(alert)}
+              className={isSelected ? 'soc-row is-selected' : 'soc-row'}
               style={{
                 width: '100%',
                 display: 'grid',
-                gridTemplateColumns: '84px 88px minmax(260px, 1fr) 210px 155px 64px',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '12px 20px',
                 textAlign: 'left',
                 border: 'none',
                 borderBottom: '1px solid var(--color-border-subtle)',
@@ -94,12 +93,13 @@ export const AlertQueue: React.FC<AlertQueueProps> = ({
               }}
             >
               {/* Severity Badge */}
-              <div>
+              <div className="soc-row__badge">
                 <Badge severity={alert.isContained ? 'Low' : alert.severity} />
               </div>
 
               {/* Alert ID */}
               <span
+                className="soc-row__id"
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: '12px',
@@ -110,23 +110,13 @@ export const AlertQueue: React.FC<AlertQueueProps> = ({
               </span>
 
               {/* Alert Title */}
-              <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  color: isSelected
-                    ? 'var(--color-accent-primary)'
-                    : 'var(--color-text-primary)',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
+              <span className="soc-row__title" style={{ fontWeight: 500 }}>
                 {alert.title}
               </span>
 
               {/* MITRE ATT&CK Tactic Pill */}
               <span
+                className="soc-row__tag"
                 style={{
                   justifySelf: 'start',
                   fontSize: '11px',
@@ -144,6 +134,7 @@ export const AlertQueue: React.FC<AlertQueueProps> = ({
 
               {/* Affected Asset */}
               <span
+                className="soc-row__asset"
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: '12px',
@@ -158,6 +149,7 @@ export const AlertQueue: React.FC<AlertQueueProps> = ({
 
               {/* Timestamp */}
               <span
+                className="soc-row__time"
                 style={{
                   fontSize: '12px',
                   color: 'var(--color-text-muted)',

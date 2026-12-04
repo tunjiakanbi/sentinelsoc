@@ -13,10 +13,9 @@ export const Toast: React.FC<ToastProps> = ({ message, onDismiss }) => {
     <div
       role="status"
       aria-live="polite"
+      className="soc-toast"
       style={{
         position: 'fixed',
-        right: '24px',
-        bottom: '24px',
         zIndex: 60,
         display: 'flex',
         alignItems: 'center',
