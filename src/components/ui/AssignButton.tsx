@@ -1,32 +1,26 @@
-import React from 'react';
-
 interface AssignButtonProps {
-  assignedTo?: string;
+  assignedTo: string | null;
   onClick: () => void;
 }
 
-export const AssignButton: React.FC<AssignButtonProps> = ({ assignedTo, onClick }) => {
-  const isAssigned = Boolean(assignedTo);
+export function AssignButton({ assignedTo, onClick }: AssignButtonProps) {
+  const assigned = assignedTo !== null;
 
   return (
     <button
       type="button"
       onClick={onClick}
-      style={{
-        height: '40px',
-        padding: '0 16px',
-        borderRadius: 'var(--radius-md)',
-        backgroundColor: 'var(--color-bg-elevated)',
-        border: `1px solid ${isAssigned ? 'var(--color-accent-primary)' : 'var(--color-border-subtle)'}`,
-        color: isAssigned ? 'var(--color-accent-primary)' : 'var(--color-text-primary)',
-        fontSize: '13px',
-        fontWeight: 500,
-        whiteSpace: 'nowrap',
-        cursor: 'pointer',
-        transition: 'all var(--transition-fast)',
-      }}
+      className={`h-10 rounded-md border bg-elevated px-4 text-[13px] font-medium whitespace-nowrap transition-all duration-[120ms] ease-out ${
+        assigned ? 'border-accent text-accent' : 'border-line text-fg hover:border-fg-muted'
+      }`}
     >
-      {isAssigned ? `Assigned to ${assignedTo} ✓` : 'Assign to Me'}
+      {assigned ? (
+        <>
+          Assigned to {assignedTo} <span aria-hidden="true">✓</span>
+        </>
+      ) : (
+        'Assign to Me'
+      )}
     </button>
   );
-};
+}

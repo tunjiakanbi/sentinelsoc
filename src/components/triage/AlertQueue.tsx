@@ -1,175 +1,189 @@
-import React from 'react';
-import type { SecurityAlert } from '../../types/alert';
+import type { SecurityAlert } from '../../../shared/alert';
+import type { LoadStatus } from '../../hooks/useAlerts';
+import { timeAgo } from '../../utils/time';
 import { Badge } from './Badge';
 
 interface AlertQueueProps {
   alerts: SecurityAlert[];
+  status: LoadStatus;
+  error: string | null;
   selectedAlertId: string | null;
+  now: number;
   onSelectAlert: (alert: SecurityAlert) => void;
+  onRetry: () => void;
+  onReset: () => void;
 }
 
-export const AlertQueue: React.FC<AlertQueueProps> = ({
-  alerts,
-  selectedAlertId,
-  onSelectAlert,
-}) => {
+/**
+ * Rows switch layout on the queue's own width (a container query), not the window's:
+ * a six-column table row from 56rem up, and a stacked card below that.
+ */
+const ROW_LAYOUT = [
+  'grid w-full items-center gap-x-3 gap-y-1.5 px-5 py-3 text-left',
+  "grid-cols-[auto_1fr_auto] [grid-template-areas:'badge_id_time'_'title_title_title'_'meta_meta_meta']",
+  '@4xl:grid-cols-[84px_88px_minmax(260px,1fr)_210px_155px_64px] @4xl:gap-y-0',
+  "@4xl:[grid-template-areas:'badge_id_title_tactic_asset_time']",
+].join(' ');
+
+function SkeletonRows() {
+  const bar = 'animate-pulse rounded-sm bg-elevated motion-reduce:animate-none';
   return (
-    <section
-      aria-label="Active Triage Queue"
-      style={{
-        backgroundColor: 'var(--color-bg-surface)',
-        border: '1px solid var(--color-border-subtle)',
-        borderRadius: 'var(--radius-lg)',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Queue Header Bar */}
-      <div
-        style={{
-          padding: '14px 20px',
-          borderBottom: '1px solid var(--color-border-subtle)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
+    <ul aria-hidden="true">
+      {Array.from({ length: 6 }, (_, i) => (
+        <li key={i} className="border-b border-line last:border-b-0">
+          <div className={`${ROW_LAYOUT} min-h-[61px]`}>
+            <span className={`${bar} h-5 w-14 [grid-area:badge]`} />
+            <span className={`${bar} h-3 w-16 [grid-area:id]`} />
+            <span className={`${bar} h-3.5 w-3/4 [grid-area:title]`} />
+            <span className={`${bar} h-5 w-40 [grid-area:meta] @4xl:[grid-area:tactic]`} />
+            <span className={`${bar} hidden h-3 w-28 @4xl:block @4xl:[grid-area:asset]`} />
+            <span className={`${bar} h-3 w-10 justify-self-end [grid-area:time]`} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AlertRow({
+  alert,
+  selected,
+  now,
+  onSelect,
+}: {
+  alert: SecurityAlert;
+  selected: boolean;
+  now: number;
+  onSelect: () => void;
+}) {
+  const contained = alert.containedAt !== null;
+  const secondary = contained ? 'text-fg-muted' : 'text-fg-secondary';
+
+  return (
+    <li className="border-b border-line last:border-b-0">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        data-alert-row={alert.id}
+        onClick={onSelect}
+        className={`${ROW_LAYOUT} transition-colors duration-[120ms] ease-out focus-visible:-outline-offset-2 ${
+          selected ? 'bg-selected' : 'hover:bg-elevated'
+        }`}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <h2 style={{ margin: 0, fontSize: '14px', fontWeight: 600 }}>
-            Active Triage Queue ({alerts.length})
-          </h2>
+        <span className="flex [grid-area:badge]">
+          <Badge severity={alert.severity} contained={contained} />
+        </span>
+
+        <span className={`font-mono text-[12px] [grid-area:id] ${secondary}`}>{alert.id}</span>
+
+        <span
+          className={`line-clamp-2 text-[13px] font-medium [grid-area:title] @4xl:block @4xl:truncate ${
+            selected ? 'text-accent' : contained ? 'text-fg-muted' : 'text-fg'
+          }`}
+        >
+          {alert.title}
+        </span>
+
+        {/* On narrow cards the tactic and asset share a wrapping line; on wide rows they're separate columns. */}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 [grid-area:meta] @4xl:contents">
           <span
-            style={{
-              fontSize: '11px',
-              color: 'var(--color-text-muted)',
-              padding: '2px 8px',
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--color-bg-elevated)',
-              border: '1px solid var(--color-border-subtle)',
-            }}
+            className={`justify-self-start rounded-sm border px-2 py-[3px] text-[11px] font-medium whitespace-nowrap @4xl:[grid-area:tactic] ${
+              contained ? 'border-line text-fg-muted' : 'border-accent/25 bg-accent/10 text-accent'
+            }`}
           >
+            {alert.mitreTactic}
+          </span>
+          <span className={`truncate font-mono text-[12px] @4xl:[grid-area:asset] ${secondary}`}>{alert.affectedAsset}</span>
+        </span>
+
+        <span className="text-right text-[12px] whitespace-nowrap text-fg-muted [grid-area:time]">
+          {contained ? (
+            'Contained'
+          ) : (
+            <time dateTime={alert.createdAt}>{timeAgo(alert.createdAt, now)}</time>
+          )}
+        </span>
+      </button>
+    </li>
+  );
+}
+
+export function AlertQueue({
+  alerts,
+  status,
+  error,
+  selectedAlertId,
+  now,
+  onSelectAlert,
+  onRetry,
+  onReset,
+}: AlertQueueProps) {
+  const open = alerts.filter((a) => a.containedAt === null).length;
+
+  return (
+    <section aria-labelledby="queue-heading" className="@container overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-5 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <h2 id="queue-heading" className="text-[14px] font-semibold whitespace-nowrap">
+            Active Triage Queue{status === 'ready' && ` (${open})`}
+          </h2>
+          <span className="hidden rounded-sm border border-line bg-elevated px-2 py-0.5 text-[11px] text-fg-muted sm:inline">
             Sorted by Severity
           </span>
         </div>
-        <span style={{ fontSize: '12px', color: 'var(--color-text-secondary)' }}>
-          Click any row to inspect telemetry
-        </span>
-      </div>
-
-      {/* Alert Rows */}
-      <div role="list" style={{ display: 'flex', flexDirection: 'column' }}>
-        {alerts.map((alert) => {
-          const isSelected = alert.id === selectedAlertId;
-          return (
+        <div className="flex items-center gap-4 text-[12px] text-fg-secondary">
+          <span className="hidden sm:inline">Click any row to inspect telemetry</span>
+          {status === 'ready' && (
             <button
-              key={alert.id}
               type="button"
-              onClick={() => onSelectAlert(alert)}
-              style={{
-                width: '100%',
-                display: 'grid',
-                gridTemplateColumns: '84px 88px minmax(260px, 1fr) 210px 155px 64px',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '12px 20px',
-                textAlign: 'left',
-                border: 'none',
-                borderBottom: '1px solid var(--color-border-subtle)',
-                backgroundColor: isSelected
-                  ? 'var(--color-bg-selected)'
-                  : 'transparent',
-                color: 'var(--color-text-primary)',
-                opacity: alert.isContained ? 0.55 : 1,
-                cursor: 'pointer',
-                transition: 'background-color var(--transition-fast), opacity var(--transition-fast)',
-              }}
-              onMouseEnter={(e) => {
-                if (!isSelected) {
-                  e.currentTarget.style.backgroundColor = 'var(--color-bg-elevated)';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isSelected) {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                }
-              }}
+              onClick={onReset}
+              className="rounded-sm underline-offset-2 hover:text-accent hover:underline"
             >
-              {/* Severity Badge */}
-              <div>
-                <Badge severity={alert.isContained ? 'Low' : alert.severity} />
-              </div>
-
-              {/* Alert ID */}
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '12px',
-                  color: 'var(--color-text-secondary)',
-                }}
-              >
-                {alert.id}
-              </span>
-
-              {/* Alert Title */}
-              <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  color: isSelected
-                    ? 'var(--color-accent-primary)'
-                    : 'var(--color-text-primary)',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {alert.title}
-              </span>
-
-              {/* MITRE ATT&CK Tactic Pill */}
-              <span
-                style={{
-                  justifySelf: 'start',
-                  fontSize: '11px',
-                  fontWeight: 500,
-                  color: 'var(--color-accent-primary)',
-                  backgroundColor: 'rgba(6, 182, 212, 0.1)',
-                  border: '1px solid rgba(6, 182, 212, 0.25)',
-                  borderRadius: 'var(--radius-sm)',
-                  padding: '3px 8px',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {alert.mitreTactic}
-              </span>
-
-              {/* Affected Asset */}
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '12px',
-                  color: 'var(--color-text-secondary)',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {alert.affectedAsset}
-              </span>
-
-              {/* Timestamp */}
-              <span
-                style={{
-                  fontSize: '12px',
-                  color: 'var(--color-text-muted)',
-                  textAlign: 'right',
-                }}
-              >
-                {alert.timestamp}
-              </span>
+              Reset demo
             </button>
-          );
-        })}
+          )}
+        </div>
       </div>
+
+      {status === 'loading' && (
+        <>
+          <p role="status" className="sr-only">
+            Loading alerts…
+          </p>
+          <SkeletonRows />
+        </>
+      )}
+
+      {status === 'error' && (
+        <div role="alert" className="flex flex-col items-center gap-3 px-5 py-12 text-center">
+          <p className="text-[13px] text-fg-secondary">Couldn’t load the alert queue. {error}</p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="h-9 rounded-md border border-line bg-elevated px-4 text-[13px] font-medium hover:border-fg-muted"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {status === 'ready' && alerts.length === 0 && (
+        <p className="px-5 py-12 text-center text-[13px] text-fg-secondary">Queue clear. New alerts will appear here.</p>
+      )}
+
+      {status === 'ready' && alerts.length > 0 && (
+        <ul>
+          {alerts.map((alert) => (
+            <AlertRow
+              key={alert.id}
+              alert={alert}
+              selected={alert.id === selectedAlertId}
+              now={now}
+              onSelect={() => onSelectAlert(alert)}
+            />
+          ))}
+        </ul>
+      )}
     </section>
   );
-};
+}

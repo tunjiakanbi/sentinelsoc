@@ -1,56 +1,51 @@
-import React from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
+
+export interface ToastMessage {
+  id: number;
+  text: string;
+  tone: 'success' | 'error';
+}
 
 interface ToastProps {
-  message: string | null;
+  toast: ToastMessage | null;
   onDismiss: () => void;
 }
 
-export const Toast: React.FC<ToastProps> = ({ message, onDismiss }) => {
-  if (!message) return null;
+/**
+ * The live region is always in the page, so screen readers announce each message as it's added.
+ */
+export function Toast({ toast, onDismiss }: ToastProps) {
+  const Icon = toast?.tone === 'error' ? AlertTriangle : CheckCircle2;
 
   return (
     <div
       role="status"
       aria-live="polite"
-      style={{
-        position: 'fixed',
-        right: '24px',
-        bottom: '24px',
-        zIndex: 60,
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        padding: '12px 16px',
-        backgroundColor: 'var(--color-bg-elevated)',
-        border: '1px solid var(--color-border-subtle)',
-        borderLeft: '3px solid var(--color-status-success)',
-        borderRadius: 'var(--radius-md)',
-        boxShadow: '0 10px 28px rgba(0, 0, 0, 0.45)',
-        color: 'var(--color-text-primary)',
-        fontSize: '13px',
-        fontWeight: 500,
-      }}
+      className="pointer-events-none fixed inset-x-4 bottom-4 z-60 flex justify-end sm:inset-x-auto sm:right-6 sm:bottom-6"
     >
-      <CheckCircle2 size={16} style={{ color: 'var(--color-status-success)', flexShrink: 0 }} />
-      <span>{message}</span>
-      <button
-        type="button"
-        onClick={onDismiss}
-        aria-label="Dismiss notification"
-        style={{
-          marginLeft: '8px',
-          background: 'transparent',
-          border: 'none',
-          color: 'var(--color-text-muted)',
-          display: 'inline-flex',
-          alignItems: 'center',
-          cursor: 'pointer',
-          padding: '2px',
-        }}
-      >
-        <X size={14} />
-      </button>
+      {toast && (
+        <div
+          key={toast.id}
+          className={`pointer-events-auto flex animate-fade-in items-center gap-2.5 rounded-md border border-l-[3px] border-line bg-elevated px-4 py-3 text-[13px] font-medium text-fg shadow-[0_10px_28px_rgb(0_0_0/0.45)] motion-reduce:animate-none ${
+            toast.tone === 'error' ? 'border-l-critical' : 'border-l-success'
+          }`}
+        >
+          <Icon
+            size={16}
+            aria-hidden="true"
+            className={`shrink-0 ${toast.tone === 'error' ? 'text-critical' : 'text-success'}`}
+          />
+          <span>{toast.text}</span>
+          <button
+            type="button"
+            onClick={onDismiss}
+            aria-label="Dismiss notification"
+            className="ml-2 inline-flex items-center rounded-sm p-0.5 text-fg-muted hover:text-fg"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
-};
+}
