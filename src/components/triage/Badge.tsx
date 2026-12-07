@@ -1,45 +1,30 @@
-import React from 'react';
-import type { Severity } from '../../types/alert';
+import type { Severity } from '../../../shared/alert';
+
+const STYLES: Record<Severity, { label: string; text: string; dot: string; bg: string }> = {
+  Critical: { label: 'CRIT', text: 'text-critical-text', dot: 'bg-critical', bg: 'bg-critical-bg' },
+  High: { label: 'HIGH', text: 'text-high', dot: 'bg-high', bg: 'bg-high-bg' },
+  Medium: { label: 'MED', text: 'text-medium', dot: 'bg-medium', bg: 'bg-medium-bg' },
+  Low: { label: 'LOW', text: 'text-low', dot: 'bg-low', bg: 'bg-low-bg' },
+};
 
 interface BadgeProps {
   severity: Severity;
+  /** Contained alerts keep their severity label but turn grey. */
+  contained?: boolean;
 }
 
-const SEVERITY_MAP: Record<Severity, { label: string; color: string; bg: string }> = {
-  Critical: { label: 'CRIT', color: 'var(--color-status-critical)', bg: 'var(--color-status-critical-bg)' },
-  High:     { label: 'HIGH', color: 'var(--color-status-high)',     bg: 'var(--color-status-high-bg)' },
-  Medium:   { label: 'MED',  color: 'var(--color-status-medium)',   bg: 'var(--color-status-medium-bg)' },
-  Low:      { label: 'LOW',  color: 'var(--color-status-low)',      bg: 'var(--color-status-low-bg)' },
-};
-
-export const Badge: React.FC<BadgeProps> = ({ severity }) => {
-  const { label, color, bg } = SEVERITY_MAP[severity];
+export function Badge({ severity, contained = false }: BadgeProps) {
+  const style = contained ? { ...STYLES.Low, label: STYLES[severity].label } : STYLES[severity];
 
   return (
     <span
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '6px',
-        padding: '3px 8px',
-        borderRadius: 'var(--radius-sm)',
-        backgroundColor: bg,
-        color,
-        fontSize: '11px',
-        fontWeight: 600,
-        letterSpacing: '0.04em',
-      }}
+      className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-[3px] text-[11px] font-semibold tracking-[0.04em] ${style.bg} ${style.text}`}
     >
-      <span
-        aria-hidden="true"
-        style={{
-          width: '6px',
-          height: '6px',
-          borderRadius: '50%',
-          backgroundColor: color,
-        }}
-      />
-      {label}
+      <span aria-hidden="true" className={`size-1.5 rounded-full ${style.dot}`} />
+      <span aria-hidden="true">{style.label}</span>
+      <span className="sr-only">
+        {severity} severity{contained ? ', contained' : ''}
+      </span>
     </span>
   );
-};
+}

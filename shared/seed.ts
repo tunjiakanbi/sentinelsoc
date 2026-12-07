@@ -1,6 +1,14 @@
-import type { SecurityAlert } from '../types/alert';
+import type { SecurityAlert } from './alert.js';
 
-export const INITIAL_ALERTS: SecurityAlert[] = [
+/**
+ * The queue every visitor starts with. Times are offsets from the moment the visitor's
+ * sandbox is created, so the newest alert always reads "2m ago" on arrival.
+ */
+export type SeedAlert = Omit<SecurityAlert, 'createdAt' | 'assignedTo' | 'assignedAt' | 'containedAt'> & {
+  minutesAgo: number;
+};
+
+export const SEED_ALERTS: readonly SeedAlert[] = [
   {
     id: 'ALT-9482',
     severity: 'Critical',
@@ -9,7 +17,7 @@ export const INITIAL_ALERTS: SecurityAlert[] = [
       'Primary refresh token (PRT) replayed from AS14061 (DigitalOcean) 4 minutes after legitimate corporate VPN auth in Minneapolis, MN.',
     mitreTactic: 'TA0006 · Credential Access',
     affectedAsset: 'prod-auth-vm02',
-    timestamp: '2m ago',
+    minutesAgo: 2,
     entities: {
       principalUser: 'm.vance@sentinelsoc.io (Global Admin)',
       sourceIpAsn: '167.99.142.88 · AS14061 (Frankfurt, DE)',
@@ -26,7 +34,7 @@ export const INITIAL_ALERTS: SecurityAlert[] = [
       'Successful authentication from Sao Paulo, BR 11 minutes after Chicago, IL login, followed immediately by high-privilege Mail.ReadWrite app consent.',
     mitreTactic: 'TA0001 · Initial Access',
     affectedAsset: 'entra-tenant-01',
-    timestamp: '8m ago',
+    minutesAgo: 8,
     entities: {
       principalUser: 'd.okafor@sentinelsoc.io (Finance Dir)',
       sourceIpAsn: '177.54.148.21 · AS262589 (Sao Paulo, BR)',
@@ -43,7 +51,7 @@ export const INITIAL_ALERTS: SecurityAlert[] = [
       'Periodic 60-second HTTPS POST callbacks with uniform jitter detected from container worker node to newly registered external ASN.',
     mitreTactic: 'TA0011 · Command & Control',
     affectedAsset: 'eks-worker-node-04',
-    timestamp: '14m ago',
+    minutesAgo: 14,
     entities: {
       principalUser: 'svc-deploy-runner (Service Account)',
       sourceIpAsn: '185.220.101.44 · AS205100 (Amsterdam, NL)',
@@ -60,7 +68,7 @@ export const INITIAL_ALERTS: SecurityAlert[] = [
       'Encoded PowerShell execution attempted OpenProcess with PROCESS_VM_READ handle against lsass.exe; blocked by Defender ASR rule.',
     mitreTactic: 'TA0006 · Credential Access',
     affectedAsset: 'fin-wks-019',
-    timestamp: '23m ago',
+    minutesAgo: 23,
     entities: {
       principalUser: 'r.chen@sentinelsoc.io (Sr. Accountant)',
       sourceIpAsn: '10.24.42.119 · Corporate LAN (US-East)',
@@ -77,7 +85,7 @@ export const INITIAL_ALERTS: SecurityAlert[] = [
       'PutBucketPolicy API call modified ACL permissions on staging telemetry archive; SCP guardrail prevented public exposure.',
     mitreTactic: 'TA0009 · Collection',
     affectedAsset: 'prod-logs-archive',
-    timestamp: '41m ago',
+    minutesAgo: 41,
     entities: {
       principalUser: 'arn:aws:iam::48291039:role/ci-pipeline',
       sourceIpAsn: '52.14.88.201 · AS16509 (AWS us-east-2)',
@@ -94,7 +102,7 @@ export const INITIAL_ALERTS: SecurityAlert[] = [
       '18 rejected publickey authentication attempts within 3 minutes originating from administrative bastion during scheduled Ansible run.',
     mitreTactic: 'TA0006 · Credential Access',
     affectedAsset: 'bastion-eu-01',
-    timestamp: '1h ago',
+    minutesAgo: 60,
     entities: {
       principalUser: 'ansible-svc (Linux Local User)',
       sourceIpAsn: '10.28.1.5 · Internal Bastion Subnet',
