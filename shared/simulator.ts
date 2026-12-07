@@ -3,9 +3,10 @@ import type { SecurityAlert, Severity } from './alert.js';
 /**
  * Builds the alerts that arrive while a visitor has the console open.
  *
- * Each alert comes from a template filled in with a host, user and address picked by a
- * pseudo-random generator seeded from the visitor's session and the alert's number, so a
- * session always receives the same sequence and the output is easy to test.
+ * Alerts work through the ten templates in a shuffled order, so none repeats until all have
+ * appeared. Each is filled in with a host, user and address picked by a pseudo-random
+ * generator seeded from the visitor's session and the alert's number, so a session always
+ * receives the same sequence and the output is easy to test.
  */
 
 interface Template {
@@ -192,11 +193,36 @@ export const GENERATE_INTERVAL_MS = 90_000;
 export const MAX_OPEN_ALERTS = 20;
 export const MAX_GENERATED_PER_REQUEST = 2;
 
+/** The templates in a shuffled order for one round, fixed for a given session and round. */
+function shuffledRound(sessionId: string, round: number): number[] {
+  const next = random(hash(`${sessionId}:round:${round}`));
+  const order = TEMPLATES.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+/**
+ * Which template the nth generated alert uses. Every template is used once per round of ten
+ * before any repeats, and a round never starts with the template the previous one ended on.
+ */
+export function templateIndex(sessionId: string, index: number): number {
+  const round = Math.floor(index / TEMPLATES.length);
+  const order = shuffledRound(sessionId, round);
+  if (round > 0) {
+    const previous = shuffledRound(sessionId, round - 1);
+    if (order[0] === previous[previous.length - 1]) [order[0], order[1]] = [order[1], order[0]];
+  }
+  return order[index % TEMPLATES.length];
+}
+
 export function generateAlert(sessionId: string, index: number, createdAt: Date): SecurityAlert {
   const next = random(hash(`${sessionId}:${index}`));
   const pick = <T,>(items: readonly T[]) => items[Math.floor(next() * items.length)];
 
-  const template = pick(TEMPLATES);
+  const template = TEMPLATES[templateIndex(sessionId, index)];
   const source = pick(template.source);
   const vars: Vars = {
     host: pick(template.host),
