@@ -96,11 +96,11 @@ The tables are in [`db/schema.sql`](db/schema.sql): `sessions`, `alerts` (with e
 
 The console targets [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/). Each state (queue, drawer open, a contained alert, phone width) scans clean with [axe](https://github.com/dequelabs/axe-core).
 
-- **Keyboard:** every row is a button. The drawer is a modal dialog: focus moves into it, the page behind it is `inert`, Esc closes it, and focus returns to the row you opened it from. A cyan focus ring shows on every control.
+- **Pointer and keyboard:** everything clickable shows a pointer cursor and a hover state; placeholders show a not-allowed cursor. Every row is a button. The drawer is a modal dialog: focus moves into it, the page behind it is `inert`, Esc closes it, and focus returns to the row you opened it from. A cyan focus ring shows on every control.
 - **Screen readers:** severity badges read as "Critical severity" rather than "CRIT". New alerts and confirmations are announced through live regions that are always in the page. Contained alerts say "Contained" in text, not only by turning grey.
 - **Contrast:** the muted text colour was changed from `#64748b` (3.96:1) to `#7a889e` (at least 4.94:1 on every background), and critical badge text was lightened so it passes on selected rows.
 - **Reflow:** no horizontal scrolling down to 320px wide. The queue switches to cards based on its own width (a container query), not the window's.
-- **Motion:** the drawer's slide-in and the loading pulse are turned off for people who ask for reduced motion.
+- **Motion:** the drawer slides in with its sections arriving one after another, and slides out when closed; only `transform` and `opacity` animate. For people who ask for reduced motion, the drawer simply fades and everything else is still. Durations and easings are design tokens in `tokens.css`.
 
 ## Design tokens
 

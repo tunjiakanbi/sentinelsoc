@@ -25,6 +25,10 @@ const ROW_LAYOUT = [
   "@4xl:[grid-template-areas:'badge_id_title_tactic_asset_time']",
 ].join(' ');
 
+/** A cyan bar on the row's left edge: faint while pointing at it, full while it's open in the drawer. */
+const EDGE_HOVER = 'hover:shadow-[inset_2px_0_0_color-mix(in_oklab,var(--color-accent)_40%,transparent)]';
+const EDGE_SELECTED = 'shadow-[inset_2px_0_0_var(--color-accent)]';
+
 function SkeletonRows() {
   const bar = 'animate-pulse rounded-sm bg-elevated motion-reduce:animate-none';
   return (
@@ -66,8 +70,8 @@ function AlertRow({
         aria-haspopup="dialog"
         data-alert-row={alert.id}
         onClick={onSelect}
-        className={`${ROW_LAYOUT} transition-colors duration-[120ms] ease-out focus-visible:-outline-offset-2 ${
-          selected ? 'bg-selected' : 'hover:bg-elevated'
+        className={`${ROW_LAYOUT} transition-[background-color,box-shadow] duration-(--duration-fast) ease-out focus-visible:-outline-offset-2 ${
+          selected ? `bg-selected ${EDGE_SELECTED}` : `hover:bg-elevated ${EDGE_HOVER}`
         }`}
       >
         <span className="flex [grid-area:badge]">
@@ -137,7 +141,7 @@ export function AlertQueue({
             <button
               type="button"
               onClick={onReset}
-              className="rounded-sm underline-offset-2 hover:text-accent hover:underline"
+              className="rounded-sm underline-offset-2 transition-colors duration-(--duration-fast) hover:text-accent hover:underline"
             >
               Reset demo
             </button>
@@ -160,7 +164,7 @@ export function AlertQueue({
           <button
             type="button"
             onClick={onRetry}
-            className="h-9 rounded-md border border-line bg-elevated px-4 text-[13px] font-medium hover:border-fg-muted"
+            className="h-9 rounded-md border border-line bg-elevated px-4 text-[13px] font-medium transition-[border-color,transform] duration-(--duration-fast) hover:border-fg-muted active:scale-[0.98] motion-reduce:active:scale-100"
           >
             Try again
           </button>

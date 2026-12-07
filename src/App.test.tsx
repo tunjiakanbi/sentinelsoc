@@ -6,6 +6,7 @@ import { AlertService } from '../server/service';
 import { MemoryStore } from '../server/store/memory';
 import { resetClientForTests } from './api/client';
 import App from './App';
+import { DRAWER_EXIT_MS } from './components/drawer/InvestigationDrawer';
 
 let service: AlertService;
 let failPatches = false;
@@ -148,5 +149,48 @@ describe('SentinelSOC console', () => {
     row('ALT-9479').focus();
     await user.keyboard('{Enter}');
     expect(screen.getByRole('dialog', { name: 'Outbound Beaconing Detected to Uncategorized C2 IP' })).toBeInTheDocument();
+  });
+
+  it('plays an exit animation, hidden and inert, then leaves the page', async () => {
+    const user = await renderLoaded();
+    await user.click(row('ALT-9482'));
+    await user.keyboard('{Escape}');
+
+    // Still on screen for the exit animation, but gone for assistive technology and clicks.
+    const exiting = document.querySelector('[role="dialog"]')!;
+    expect(exiting).toHaveAttribute('aria-hidden', 'true');
+    expect(exiting).toHaveAttribute('inert');
+    expect(exiting.className).toContain('animate-drawer-out');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // The page behind is usable straight away.
+    expect(row('ALT-9482')).toHaveFocus();
+    expect(row('ALT-9482').closest('[inert]')).toBeNull();
+
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull(), {
+      timeout: DRAWER_EXIT_MS + 500,
+    });
+  });
+
+  it('opens another alert cleanly while the previous one is still closing', async () => {
+    const user = await renderLoaded();
+    await user.click(row('ALT-9482'));
+    await user.keyboard('{Escape}');
+    await user.click(row('ALT-9479'));
+
+    const dialog = screen.getByRole('dialog', { name: 'Outbound Beaconing Detected to Uncategorized C2 IP' });
+    expect(dialog).toHaveFocus();
+    expect(dialog.className).toContain('animate-drawer-in');
+
+    // The earlier exit timer must not close the new drawer.
+    await new Promise((resolve) => setTimeout(resolve, DRAWER_EXIT_MS + 100));
+    expect(screen.getByRole('dialog', { name: 'Outbound Beaconing Detected to Uncategorized C2 IP' })).toBeInTheDocument();
+  });
+
+  it('staggers the drawer sections and respects reduced motion', async () => {
+    const user = await renderLoaded();
+    await user.click(row('ALT-9482'));
+    const sections = [...screen.getByRole('dialog').querySelectorAll<HTMLElement>('.animate-rise-in')];
+    expect(sections.map((el) => el.style.animationDelay)).toEqual(['40ms', '75ms', '110ms', '145ms', '180ms', '215ms']);
+    expect(sections.every((el) => el.className.includes('motion-reduce:animate-none'))).toBe(true);
   });
 });

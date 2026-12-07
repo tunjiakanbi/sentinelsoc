@@ -1,7 +1,8 @@
 import { Activity, Settings, Shield } from 'lucide-react';
 
 const ITEM = 'flex size-9 items-center justify-center rounded-md';
-const SOON = `${ITEM} text-fg-muted transition-colors duration-[120ms] hover:bg-elevated hover:text-fg-secondary aria-disabled:cursor-not-allowed`;
+// Placeholders don't react to hover, so they don't look usable; the cursor says why (not-allowed).
+const SOON = `${ITEM} text-fg-muted`;
 
 /** The queue is the only workspace so far; the others are placeholders. */
 export function LeftRail() {
@@ -14,7 +15,7 @@ export function LeftRail() {
         type="button"
         aria-label="Active Triage Queue"
         aria-current="page"
-        className={`${ITEM} border border-accent/35 bg-accent/12 text-accent`}
+        className={`${ITEM} border border-accent/35 bg-accent/12 text-accent transition-colors duration-(--duration-fast) hover:border-accent/60 hover:bg-accent/20`}
       >
         <Shield size={18} aria-hidden="true" />
       </button>
