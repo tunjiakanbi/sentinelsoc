@@ -67,7 +67,7 @@ Then open http://localhost:5173.
 1. Sign in at [vercel.com](https://vercel.com) with GitHub and choose **Add New → Project**.
 2. Import this repository. Vercel detects Vite; keep the default build settings.
 3. Deploy. The site works straight away, with sandboxes kept in memory.
-4. To keep sandboxes in Postgres, open the project's **Storage** tab, add **Neon** (it has a free plan), and connect it to the project. Vercel sets `DATABASE_URL` for you.
+4. To keep sandboxes in Postgres, open the project's **Storage** tab, add **Neon** (it has a free plan), and connect it to the project. When it asks for a **Custom Prefix**, change the suggested `STORAGE` to `DATABASE`, so Vercel creates `DATABASE_URL`, the variable the app reads.
 5. Redeploy, then open `https://your-project.vercel.app/api/health`. It should say `"store": "postgres"`.
 
 Every push to `main` then redeploys automatically, and pull requests get preview deployments.
