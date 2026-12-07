@@ -20,6 +20,23 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Pointer on everything clickable. Tailwind's base styles reset buttons to the arrow. */
+  a[href],
+  button:not(:disabled, [aria-disabled='true']),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  /* Placeholders that can't be used yet. */
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* Finished states, such as an alert that's already contained, aren't errors: plain arrow. */
+  button:disabled {
+    cursor: default;
+  }
+
   /* One visible focus ring for every interactive element, keyboard only. */
   :focus-visible {
     outline: 2px solid var(--color-focus);

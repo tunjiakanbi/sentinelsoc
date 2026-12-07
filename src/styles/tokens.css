@@ -54,10 +54,21 @@
   --radius-md: 6px;
   --radius-lg: 8px;
 
-  /* Motion */
+  /* Motion: only transform and opacity animate, so motion stays smooth.
+     DRAWER_EXIT_MS in InvestigationDrawer.tsx must match --duration-drawer-out. */
+  --duration-fast: 120ms;
+  --duration-base: 150ms;
+  --duration-drawer-in: 250ms;
+  --duration-drawer-out: 180ms;
   --ease-drawer: cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-drawer-in: drawer-in 250ms var(--ease-drawer);
-  --animate-fade-in: fade-in 250ms ease-out;
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-rise: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-drawer-in: drawer-in var(--duration-drawer-in) var(--ease-drawer);
+  --animate-drawer-out: drawer-out var(--duration-drawer-out) var(--ease-exit) forwards;
+  --animate-fade-in: fade-in var(--duration-drawer-in) ease-out;
+  --animate-fade-out: fade-out var(--duration-drawer-out) ease-in forwards;
+  --animate-rise-in: rise-in 220ms var(--ease-rise) both;
   --animate-pulse: pulse 1.6s ease-in-out infinite;
 
   @keyframes drawer-in {
@@ -65,9 +76,26 @@
       transform: translateX(100%);
     }
   }
+  @keyframes drawer-out {
+    to {
+      transform: translateX(100%);
+    }
+  }
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  /* Drawer sections: fade in while moving up 8px. */
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
     }
   }
   @keyframes pulse {
