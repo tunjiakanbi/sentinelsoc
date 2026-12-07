@@ -4,7 +4,7 @@ SentinelSOC is an alert triage console for a Security Operations Center (SOC). A
 
 It's a front-end portfolio project with a small, real back end: the alerts are simulated, but they come from a Postgres-backed API, every visitor gets a private sandbox to work in, and new alerts arrive while the page is open.
 
-**Live demo:** _add your Vercel URL here after deploying (see [Deploying to Vercel](#deploying-to-vercel))_
+**Live demo:** [sentinelsoc-three.vercel.app](https://sentinelsoc-three.vercel.app)
 
 ![The SentinelSOC triage console: three KPI cards above a queue of six alerts, each with a severity badge, alert ID, title, MITRE ATT&CK tactic, affected asset and age](docs/screenshot-queue.png)
 
